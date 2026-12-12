@@ -1,0 +1,228 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PricePulse | Affordable Pricing Intelligence for Small Businesses</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Navbar -->
+  <nav class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <span class="bg-emerald-500 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-lg">₹</span>
+        <h1 class="text-xl font-bold tracking-tight">Price<span class="text-emerald-400">Pulse</span></h1>
+        <span class="ml-2 text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">SMB Edition</span>
+      </div>
+      <button onclick="loadDemoData()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition cursor-pointer">
+        ⚡ Load Demo Product
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- Left Panel: Input Form -->
+    <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-lg font-semibold mb-1">1. Enter Product & Market Data</h2>
+      <p class="text-xs text-slate-400 mb-5">No expensive enterprise tools needed. Enter your costs & local/online rival prices.</p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Product Name</label>
+          <input id="prodName" type="text" placeholder="e.g. Organic Cold-Pressed Coconut Oil (1L)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-400" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Your Unit Cost (₹)</label>
+            <input id="unitCost" type="number" placeholder="220" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Your Current Price (₹)</label>
+            <input id="yourPrice" type="number" placeholder="340" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Competitor Prices (₹) — comma separated</label>
+          <input id="compPrices" type="text" placeholder="e.g. 310, 325, 360, 299" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-400" />
+          <p class="text-[11px] text-slate-500 mt-1">Enter prices from Amazon, Flipkart, Blinkit, or local shops.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Current Demand / Stock Status</label>
+          <select id="demandLevel" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-400">
+            <option value="normal">Normal Steady Demand</option>
+            <option value="high">High Demand / Festival Season</option>
+            <option value="low">Slow Moving / Overstocked</option>
+          </select>
+        </div>
+
+        <button onclick="analyzePricing()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-lg transition mt-2 cursor-pointer">
+          Analyze & Recommend Best Price
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Panel: Intelligence Output -->
+    <div class="lg:col-span-7 space-y-6">
+      
+      <!-- Top KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Recommended Smart Price</p>
+          <p id="recPrice" class="text-2xl font-extrabold text-emerald-400 mt-1">₹—</p>
+          <p id="recTag" class="text-[11px] text-slate-400 mt-1">Run analysis to see</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Market Average Price</p>
+          <p id="avgPrice" class="text-2xl font-bold text-slate-100 mt-1">₹—</p>
+          <p id="rangeText" class="text-[11px] text-slate-400 mt-1">Min: — | Max: —</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Projected Profit Margin</p>
+          <p id="profitMargin" class="text-2xl font-bold text-indigo-400 mt-1">—%</p>
+          <p id="profitUnit" class="text-[11px] text-slate-400 mt-1">₹— profit per unit</p>
+        </div>
+      </div>
+
+      <!-- AI Actionable Insight Box -->
+      <div id="insightBox" class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-semibold text-emerald-400">💡 PricePulse Actionable Strategy</h3>
+          <span id="statusBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">Waiting for data</span>
+        </div>
+        <p id="insightText" class="text-sm text-slate-300 leading-relaxed">
+          Enter your product details on the left (or click <b>"Load Demo Product"</b> at the top) to generate instant pricing intelligence.
+        </p>
+      </div>
+
+      <!-- Visual Chart -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <h3 class="text-sm font-semibold mb-3">📊 Competitor Price Positioning</h3>
+        <div class="h-56">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let chartInstance = null;
+
+    function loadDemoData() {
+      document.getElementById('prodName').value = "Artisanal Roasted Coffee Beans (500g)";
+      document.getElementById('unitCost').value = 310;
+      document.getElementById('yourPrice').value = 549;
+      document.getElementById('compPrices').value = "480, 499, 520, 560, 475";
+      document.getElementById('demandLevel').value = "normal";
+      analyzePricing();
+    }
+
+    function analyzePricing() {
+      const name = document.getElementById('prodName').value.trim() || "Your Product";
+      const cost = parseFloat(document.getElementById('unitCost').value);
+      const current = parseFloat(document.getElementById('yourPrice').value);
+      const demand = document.getElementById('demandLevel').value;
+      const compRaw = document.getElementById('compPrices').value;
+
+      const comps = compRaw.split(',')
+        .map(x => parseFloat(x.trim()))
+        .filter(x => !isNaN(x) && x > 0);
+
+      if (isNaN(cost) || isNaN(current) || comps.length === 0) {
+        alert("Please enter valid unit cost, current price, and at least one competitor price!");
+        return;
+      }
+
+      const minComp = Math.min(...comps);
+      const maxComp = Math.max(...comps);
+      const avgComp = comps.reduce((a, b) => a + b, 0) / comps.length;
+
+      // Smart Pricing Algorithm
+      let targetPrice = avgComp;
+      if (demand === "high") {
+        targetPrice = avgComp * 1.05; // 5% premium during high demand
+      } else if (demand === "low") {
+        targetPrice = Math.max(cost * 1.18, minComp - 5); // Undercut lowest rival while keeping min 18% margin
+      } else {
+        targetPrice = avgComp * 0.98; // Slightly below market average for high conversion
+      }
+
+      // Ensure never selling below 15% safe margin
+      const floorPrice = cost * 1.15;
+      let recommended = Math.round(Math.max(targetPrice, floorPrice));
+
+      const profitPerUnit = recommended - cost;
+      const marginPct = ((profitPerUnit / recommended) * 100).toFixed(1);
+
+      // Update KPI Cards
+      document.getElementById('recPrice').innerText = `₹${recommended}`;
+      document.getElementById('avgPrice').innerText = `₹${Math.round(avgComp)}`;
+      document.getElementById('rangeText').innerText = `Min: ₹${minComp} | Max: ₹${maxComp}`;
+      document.getElementById('profitMargin').innerText = `${marginPct}%`;
+      document.getElementById('profitUnit').innerText = `₹${profitPerUnit} profit per unit`;
+
+      // Generate Strategy Insight
+      const badge = document.getElementById('statusBadge');
+      const insight = document.getElementById('insightText');
+      const recTag = document.getElementById('recTag');
+
+      if (current > avgComp * 1.06) {
+        badge.innerText = "⚠️ Overpriced Alert";
+        badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300";
+        recTag.innerText = `Lower by ₹${current - recommended} to win buyers`;
+        insight.innerHTML = `Your current price (<b>₹${current}</b>) for <b>${name}</b> is <b>${(((current - avgComp)/avgComp)*100).toFixed(1)}% higher</b> than the market average (₹${Math.round(avgComp)}). Dropping to <b>₹${recommended}</b> keeps you competitive while still locking in a healthy <b>${marginPct}% profit margin</b>.`;
+      } else if (current < minComp) {
+        badge.innerText = "💰 Margin Opportunity";
+        badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300";
+        recTag.innerText = `Increase by ₹${recommended - current} safely`;
+        insight.innerHTML = `You are currently underpricing <b>${name}</b> compared to every competitor (lowest rival is ₹${minComp}). Raising your price to <b>₹${recommended}</b> adds <b>₹${recommended - current} extra pure profit per sale</b> without losing your price advantage.`;
+      } else {
+        badge.innerText = "✅ Well Positioned";
+        badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300";
+        recTag.innerText = "Optimal market sweet spot";
+        insight.innerHTML = `Your pricing for <b>${name}</b> is right in the competitive zone. Setting it at <b>₹${recommended}</b> balances strong customer conversion with <b>₹${profitPerUnit}/unit</b> net margin.`;
+      }
+
+      renderChart(comps, current, recommended);
+    }
+
+    function renderChart(comps, current, recommended) {
+      const ctx = document.getElementById('priceChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      const labels = comps.map((_, i) => `Rival ${i + 1}`).concat(['Your Current', 'PricePulse Rec.']);
+      const data = [...comps, current, recommended];
+      const colors = comps.map(() => '#475569').concat(['#f59e0b', '#10b981']);
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Price (₹)',
+            data: data,
+            backgroundColor: colors,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
